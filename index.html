@@ -625,7 +625,7 @@ function tilesH(s){
   return l.length?l.map(e=>{const col=catOf(e.cat).color;
     return s==='pick'
       ?`<button class="tile ${pos(e)>=0?'sel':''}" style="--c:${col}" data-a="pick" data-id="${e.id}">${e.id[0]==='u'?`<span class="cdel" data-a="delc" data-id="${e.id}">${ui('x')}</span>`:''}<span class="tick">${pos(e)>=0?pos(e)+1:''}</span>${exIcon(e)}<span class="nm">${esc(e.name)}<small>${kgTxt(wOf(e.id).kg)}</small></span></button>`
-      :`<button class="tile${IMGS[e.id]?' im':''}" style="--c:${col}" data-a="lex" data-id="${e.id}">${IMGS[e.id]?`<span class="timg"><img loading="lazy" src="${IMG_BASE}${IMGS[e.id]}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('err')"></span><span class="ti">${exIcon(e)}</span>`:exIcon(e)}<span class="nm">${esc(e.name)}</span></button>`}).join('')
+      :`<button class="tile" style="--c:${col}" data-a="lex" data-id="${e.id}">${exIcon(e)}<span class="nm">${esc(e.name)}</span></button>`}).join('')
     :'<div class="empty" style="grid-column:1/-1">Nessun esercizio trovato</div>';
 }
 const fbar=s=>`<div class="sbar">${ui('search')}<input class="txt" id="fq-${s}" data-f="fq" data-s="${s}" maxlength="40" placeholder="Cerca esercizio…" autocomplete="off" value="${esc(FS[s].q)}"><button class="sclr" data-a="fclr" data-s="${s}" aria-label="Cancella ricerca" ${FS[s].q?'':'hidden'}>${ui('x')}</button></div>
