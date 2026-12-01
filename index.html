@@ -218,7 +218,8 @@ textarea.note{width:100%;min-height:72px;border-radius:14px;background:var(--sf)
 .sheet{width:100%;max-width:640px;max-height:85vh;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;display:flex;flex-direction:column;animation:up .22s ease-out}
 .sheet::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--line2);margin:8px auto 0}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
-.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 18px 6px}
+.sheet-head{display:flex;align-items:center;gap:10px;padding:14px 18px 6px;position:relative;z-index:2;background:var(--bg);flex:none}
+.sheet-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(var(--bg),transparent);pointer-events:none}
 .sheet-head h3{font-family:var(--serif);font-size:22px;font-weight:500;margin:0;flex:1;overflow-wrap:anywhere}
 .sb{overflow-y:auto;padding:6px 18px 18px;flex:1;overscroll-behavior:contain}
 .sf{padding:16px 18px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
@@ -232,6 +233,8 @@ textarea.note{width:100%;min-height:72px;border-radius:14px;background:var(--sf)
 #fg-learn{padding-bottom:40px} /* Impara: più margine in fondo */
 @keyframes sl{from{transform:translateX(36px);opacity:0}}
 @keyframes sr{from{transform:translateX(-36px);opacity:0}}
+.timg{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#fff}.timg::after{content:"";position:absolute;inset:0;background:var(--c);mix-blend-mode:color;pointer-events:none}.timg img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}.timg.err{display:none}.timg+.ti{display:none}.timg.err+.ti{display:contents}
+.tile.im{padding:8px 8px 10px}
 .tile{position:relative;background:var(--sf);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:112px;border:1.5px solid var(--line)}
 .tile .ic{width:34px;height:34px;stroke-width:1.5}
 .tile .nm{font-size:14px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
@@ -363,6 +366,78 @@ body.rs .bigbtn:not(.sec):hover{background:#f1efe8}
 <div class="tp" id="tp" hidden><div class="tp-blur"></div><div class="tp-pill"><button class="tp-t" data-a="tgo" aria-label="Apri allenamento"><i data-ui="clock"></i><b id="tpt">0:00</b></button></div></div>
 <script>
 const ICONS={
+  xp1:'<circle cx="4.5" cy="12" r="1.6"/><path d="M3 16.5h14M6.5 14h9M9 14V7M14 14V7M5 7h12M6.5 5v4M15.5 5v4"/>',
+  xp2:'<path d="M4 19h4l8-8"/><circle cx="17.5" cy="9" r="1.6"/><path d="M12 13V5M7 5h10M8 3.5v3M16 3.5v3"/>',
+  xp3:'<circle cx="12" cy="5" r="1.6"/><path d="M12 7v7M9 20l3-6 3 6M12 9L5 6M12 9l7-3M5 6V3M19 6V3"/>',
+  xp4:'<circle cx="8" cy="6" r="1.6"/><path d="M8 8v6h5M8 11h9M17 8v6M5 8v10M8 14l-1 5"/>',
+  xp6:'<circle cx="12" cy="4.5" r="1.6"/><path d="M12 6.5V13M12 13l-2 4M12 13l2 4M12 8l-5 2v3M12 8l5 2v3M4 13h6M14 13h6"/>',
+  xp7:'<circle cx="4.5" cy="13" r="1.6"/><path d="M3 17h13M7 14.5h7M8 14V8M13 14V8M6 8h4M11 8h4"/>',
+  xp8:'<path d="M4 19h4l8-8"/><circle cx="17.5" cy="9" r="1.6"/><path d="M10 14V7M15 12V5M8 7h4M13 5h4"/>',
+  xp9:'<circle cx="12" cy="5" r="1.6"/><path d="M12 7v8M8 20l4-5 4 5M12 9H6V5M12 9h6V5M4 4v4M20 4v4"/>',
+  xp10:'<circle cx="12" cy="13" r="1.6"/><path d="M12 15v4M5 9l7 5 7-5M3 8h4M17 8h4"/>',
+  xp11:'<path d="M3 9l11 8h6"/><circle cx="5" cy="6.5" r="1.6"/><path d="M10 11V4M6 4h8M7.5 2.5v3M12.5 2.5v3"/>',
+  xs1:'<circle cx="12" cy="9" r="1.6"/><path d="M5 3h14M9 3l3 7M15 3l-3 7M12 11v5M12 16l-2 4M12 16l2 4"/>',
+  xs2:'<circle cx="12" cy="9" r="1.6"/><path d="M7 4h10M9 4l3 6.5M15 4l-3 6.5M12 11v5h4M10 20h6"/>',
+  xs3:'<circle cx="17" cy="8" r="1.6"/><path d="M15.5 9.5L7 13l-1 7M7 13l3 7M11 12v6M8.5 18h5"/>',
+  xs4:'<circle cx="10" cy="6" r="1.6"/><path d="M10 8v6H6M10 14h5M10 10h9M19 8v4M4 17h16"/>',
+  xs5:'<circle cx="12" cy="4.5" r="1.6"/><path d="M12 6.5v6M12 12.5l-3 6M12 12.5l3 6M9 9v7M15 9v7M3 18h18M3 16.5v3M21 16.5v3"/>',
+  xs6:'<circle cx="17" cy="7" r="1.6"/><path d="M15.5 8.5L8 12M8 12v8M8 12H4v3M13 11v5M11 16h4"/>',
+  xs7:'<circle cx="12" cy="4.5" r="1.6"/><path d="M12 6.5v5M12 11.5l-5 3 2 5M12 11.5l5 3-2 5M12 8v8M3 16h18"/>',
+  xs8:'<circle cx="17" cy="6" r="1.6"/><path d="M15.5 7.5L9 12l-1 7M9 12l4 7M12 11l5 7M14 20h7M4 19h4"/>',
+  xs9:'<path d="M3 17h14"/><circle cx="4.5" cy="13.5" r="1.6"/><path d="M7 14h8M10 14L6 6M4 5l3-1M4.5 7l3-1"/>',
+  xs10:'<circle cx="12" cy="9" r="1.6"/><path d="M6 4h12M8.5 4L12 10M15.5 4L12 10M12 11v5M12 16l-2 4M12 16l2 4M7 2.5h3M14 2.5h3"/>',
+  xs11:'<path d="M12 3v4M9 7h6l-3 3.5z"/><circle cx="12" cy="13" r="1.6"/><path d="M12 15v3M9 21l3-3 3 3"/>',
+  xg1:'<circle cx="12" cy="4" r="1.6"/><path d="M5 7h14M12 6v5M12 11l-4 3 1 6M12 11l4 3-1 6M7 5v4M17 5v4"/>',
+  xg2:'<circle cx="6" cy="12" r="1.6"/><path d="M8 13l5 3 5-7M18 9h3M3 19h14"/>',
+  xg3:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v6M12 12l5 2v5M12 12l-5 3v4M5 19h4M15 19h4"/>',
+  xg6:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M9 9h6M12 14l-2 4M12 14l2 4M8 20h8M10 18l-1 2M14 18l1 2"/>',
+  xg7:'<circle cx="9" cy="6" r="1.6"/><path d="M9 8l-2 6 3 6M7 14l5-2M4 20h8M13 4l6 12"/>',
+  xg8:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v5M12 11l-4 3 1 6M12 11l4 3-1 6M7 8h10M8 7v3M16 7v3"/>',
+  xg9:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v5M12 11l-4 3 1 6M12 11l4 3-1 6M9 8h6v3H9z"/>',
+  xg10:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v6M12 12l5 2v5M12 12l-4 4 4 0M5 18h6M15 19h4M4 16h6"/>',
+  xg11:'<circle cx="5" cy="10" r="1.6"/><path d="M3 16h6M7 12l6 3 5-3M18 12v5M10 15v4M4 19h16M8 11h9"/>',
+  xg12:'<circle cx="16" cy="6" r="1.6"/><path d="M14.5 7.5L8 12l1 8M8 12l-2-1M10 10v8M6 18h8"/>',
+  xg13:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v6M12 12l4 1v4M12 12l-3 4v4M4 20h8M14 17h6v3"/>',
+  xg14:'<circle cx="8" cy="5" r="1.6"/><path d="M8 7v5h6l3 3M6 20h5M17 15v5M13 17h6"/>',
+  xh1:'<circle cx="12" cy="6" r="1.6"/><path d="M12 8v6M12 14l-2 6M12 14l2 6M4 4h16M6 2.5v3M18 2.5v3M8 4l2 6M16 4l-2 6"/>',
+  xh2:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M10 20l2-6 2 6M12 8L5 10M12 8l7 2M3 9v3M21 9v3"/>',
+  xh3:'<circle cx="16" cy="6" r="1.6"/><path d="M14.5 7.5L9 11l-1 8M9 11l3 8M12 9L5 6M12 9l1-5"/>',
+  xh4:'<circle cx="12" cy="7" r="1.6"/><path d="M12 9v5M9 20l3-6 3 6M7 5l3 3M17 5l-3 3M6 3h3M15 3h3"/>',
+  xh5:'<circle cx="12" cy="5" r="1.6"/><path d="M12 7v7M9 20l3-6 3 6M12 9l-6 2M12 9l6 2M3 11h3M18 11h3"/>',
+  xh6:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M9 20l3-6 3 6M5 9h14M7 9v6M17 9v6"/>',
+  xh7:'<circle cx="10" cy="5" r="1.6"/><path d="M10 7v7M7 20l3-6 3 6M10 9l8 0M18 7v4"/>',
+  xh8:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M9 20l3-6 3 6M5 11h14M8 11l1-3 3 1M16 11l-1-3-3 1"/>',
+  xh9:'<circle cx="12" cy="6" r="1.6"/><path d="M12 8v4M12 12l-3 3 1 5M12 12l3 3-1 5M5 3h14M7 1.8v2.4M17 1.8v2.4M9 4l3 4M15 4l-3 4"/>',
+  xh10:'<circle cx="10" cy="6" r="1.6"/><path d="M10 8v6h5M10 14v6M4 3h12M5.5 2v2M14.5 2v2M7 3l3 5M13 3l-3 5"/>',
+  xb1:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M9 20l3-6 3 6M12 8l-4 3 2 3M5 14h8M6 12.5v3M12 12.5v3"/>',
+  xb2:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M9 20l3-6 3 6M12 8l-4 4 0 4M12 8l4 4v4M7 15h2v3M15 15h2v3"/>',
+  xb4:'<circle cx="12" cy="10" r="1.6"/><path d="M12 12v8M9 20h6M12 14l-3 3M12 8V3M10 3h4M10 1.8h4"/>',
+  xb5:'<circle cx="8" cy="5" r="1.6"/><path d="M8 7v6l3 5M8 13l-3 5M10 9l4 5-2 3M11 17h5v3"/>',
+  xb6:'<circle cx="8" cy="5" r="1.6"/><path d="M8 7v6M8 13l6 2v4M5 9h2v4M3 20h18M4 9v3"/>',
+  xb7:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M9 20l3-6 3 6M12 8l-5 2 1 3M12 8l5 0v4M6 12h4M16 12h2"/>',
+  xb8:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v8M9 20l3-6 3 6M12 8l-4 3 2 3M5 15l2-2 6 3 2-2"/>',
+  xb9:'<circle cx="8" cy="5" r="1.6"/><path d="M8 7v5M8 12l2 8M12 20H6M8 9l6-2M14 7l2 5M13 12h4M11 9l5 8"/>',
+  xb10:'<path d="M4 20l9-9"/><circle cx="14" cy="8" r="1.6"/><path d="M12 11l-2 6M10 17l-4 0M15 11l3 6M18 17v3"/>',
+  xb11:'<circle cx="16" cy="6" r="1.6"/><path d="M14.5 7.5L9 11l-1 8M9 11l3 8M11 10l-3 4M8 14h-3v-2"/>',
+  xb12:'<circle cx="4.5" cy="12" r="1.6"/><path d="M3 16.5h14M7 14.5h8M10 14V7M12 14V7M6 7h10M7 5v4M15 5v4"/>',
+  xc1:'<circle cx="19" cy="10" r="1.6"/><path d="M17 11.5L4 15M4 15v4M17 11.5v8M2 19h20"/>',
+  xc2:'<circle cx="6" cy="13" r="1.6"/><path d="M7.5 14l5-3 3 3 3-1M4 19h16M13 19v-5M14 11l-2-4"/>',
+  xc3:'<circle cx="12" cy="4" r="1.6"/><path d="M5 2h14M8 2l3 5M16 2l-3 5M12 6v6l5 2M12 12l5 2"/>',
+  xc4:'<circle cx="12" cy="6" r="1.6"/><path d="M12 8l-3 6 3 4M12 8l3 5M9 14l-3 2M15 13l4 0M12 18h5"/>',
+  xc5:'<circle cx="5" cy="8" r="1.6"/><path d="M5 10l5 5h6M14 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6M17 15h3M4 20h6"/>',
+  xc7:'<circle cx="7" cy="6" r="1.6"/><path d="M7 8l3 4h6M10 12l-3 6M16 12l3 6M3 20h18M9 6l5-3"/>',
+  xc8:'<circle cx="6" cy="15" r="1.6"/><path d="M8 16h7l3-4M15 16l1-6M3 19h18M18 12l2-2"/>',
+  xc9:'<circle cx="12" cy="10" r="1.6"/><path d="M12 12v4l-3 4M12 16l3 4M8 4l4 4M16 4l-4 4M12 2v2"/>',
+  xc10:'<circle cx="8" cy="5" r="1.6"/><path d="M8 7v7h5M8 10l7-2M15 4v8M6 20h8M4 8v10"/>',
+  xk1:'<circle cx="14" cy="5" r="1.7"/><path d="M13 8l-3 4 4 3 0 5M10 12l-3 1M14 15l4 1M3 20h18"/>',
+  xk2:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h6l2 7M9 9l-1-2h-2M16 9V6"/>',
+  xk3:'<circle cx="7" cy="8" r="1.6"/><path d="M7 10l3 4h6M10 14l-4 3M16 14l4-3M3 20h18M13 8l5 5"/>',
+  xk4:'<circle cx="12" cy="5" r="1.6"/><path d="M12 7v6M12 13l-2 6M12 13l2 6M12 9l-6 3M12 9l6 3M6 12c-3 6 3 9 6 9s9-3 6-9"/>',
+  xk5:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v7M12 13l-3 6M12 13l4 4M9 9l-3 2M15 9l3 2M5 12v8M19 12v8"/>',
+  xk6:'<circle cx="7" cy="10" r="1.6"/><path d="M9 11l5-2 3 2M3 18c3-2 4 2 7 0s4 2 7 0 3 0 4 0M14 9l-2-4"/>',
+  xk7:'<circle cx="12" cy="4" r="1.6"/><path d="M12 6v5M12 11l-3 4 1 5M12 11l3 4-1 5M6 9l3-1M18 9l-3-1M3 21h18"/>',
+  xk8:'<circle cx="12" cy="3.5" r="1.6"/><path d="M12 5.5v5M12 10.5l-3 3 1 4M12 10.5l3 3-1 4M9 8L6 5M15 8l3-3M5 21h14"/>',
+  xk9:'<circle cx="12" cy="3.5" r="1.6"/><path d="M12 5.5v6M12 11.5l-4-1M12 11.5l4-1M8 10.5l2 4M16 10.5l-2 4M9 18h6M4 21h16"/>',
   climber:'<circle cx="5" cy="9.5" r="1.8"/><path d="M7 11l10 4-5 3M7 11v8M3 19h18M17 15l3 4"/>',
   cable:'<circle cx="12" cy="4" r="1.6"/><path d="M12 5.6V12M6 19l6-7 6 7M5 19h2M17 19h2"/>',
   legcurl:'<circle cx="4.5" cy="11" r="1.8"/><path d="M7 12.5h8l-2 -7M3 19h18"/>',
@@ -459,20 +534,21 @@ const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
 const exIcon=e=>`<span style="color:${catOf(e.cat).color};display:contents">${svg(ICONS[e.icon]||ICONS[catOf(e.cat).icons[0]])}</span>`;
 const P=(id,name,cat,icon)=>({id,name,cat,icon});
 const PRESETS=[
-  P('p1','Panca piana','petto','barbell'),P('p2','Panca inclinata','petto','bench'),P('p3','Croci ai cavi','petto','dumbbell'),
-  P('p4','Chest press','petto','shield'),P('p5','Push-up','petto','pushup'),P('p6','Dip','petto','bars'),
-  P('s1','Trazioni','schiena','pullup'),P('s2','Lat machine','schiena','hook'),P('s3','Rematore bilanciere','schiena','oar'),
-  P('s4','Pulley basso','schiena','vshape'),P('s5','Stacco da terra','schiena','plate'),P('s6','Rematore manubrio','schiena','dumbbell'),
-  P('g1','Squat','gambe','squat'),P('g2','Leg press','gambe','platform'),P('g3','Affondi','gambe','shoe'),
-  P('g4','Leg extension','gambe','legext'),P('g5','Leg curl','gambe','legcurl'),P('g6','Calf raise','gambe','stairs'),
-  P('h1','Military press','spalle','press'),P('h2','Alzate laterali','spalle','tshape'),P('h3','Alzate posteriori','spalle','wing'),
-  P('h4','Arnold press','spalle','dome'),P('h5','Face pull','spalle','target'),P('h6','Shrug','spalle','mountain'),
-  P('b1','Curl bilanciere','braccia','barbell'),P('b2','Curl a martello','braccia','hammer'),P('b3','Push-down tricipiti','braccia','cable'),
-  P('b4','French press','braccia','dumbbell'),P('b5','Curl concentrato','braccia','kettlebell'),P('b6','Dip su panca','braccia','bench'),
-  P('c1','Plank','core','plank'),P('c2','Crunch','core','abs'),P('c3','Leg raise','core','legraise'),
-  P('c4','Russian twist','core','spiral'),P('c5','Ab wheel','core','wheel'),P('c6','Mountain climber','core','climber'),
-  P('k1','Tapis roulant','cardio','runner'),P('k2','Cyclette','cardio','bike'),P('k3','Vogatore','cardio','oar'),
-  P('k4','Corda','cardio','rope'),P('k5','Ellittica','cardio','timer'),P('k6','Nuoto','cardio','swim')
+  P('p1','Panca piana','petto','xp1'),P('p2','Panca inclinata','petto','xp2'),P('p3','Croci ai cavi','petto','xp3'),
+  P('p4','Chest press','petto','xp4'),P('p5','Push-up','petto','pushup'),P('p6','Dip','petto','xp6'),
+  P('s1','Trazioni','schiena','xs1'),P('s2','Lat machine','schiena','xs2'),P('s3','Rematore bilanciere','schiena','xs3'),
+  P('s4','Pulley basso','schiena','xs4'),P('s5','Stacco da terra','schiena','xs5'),P('s6','Rematore manubrio','schiena','xs6'),
+  P('g1','Squat','gambe','xg1'),P('g2','Leg press','gambe','xg2'),P('g3','Affondi','gambe','xg3'),
+  P('g4','Leg extension','gambe','legext'),P('g5','Leg curl','gambe','legcurl'),P('g6','Calf raise','gambe','xg6'),
+  P('h1','Military press','spalle','xh1'),P('h2','Alzate laterali','spalle','xh2'),P('h3','Alzate posteriori','spalle','xh3'),
+  P('h4','Arnold press','spalle','xh4'),P('h5','Face pull','spalle','xh5'),P('h6','Shrug','spalle','xh6'),
+  P('b1','Curl bilanciere','braccia','xb1'),P('b2','Curl a martello','braccia','xb2'),P('b3','Push-down tricipiti','braccia','cable'),
+  P('b4','French press','braccia','xb4'),P('b5','Curl concentrato','braccia','xb5'),P('b6','Dip su panca','braccia','xb6'),
+  P('c1','Plank','core','xc1'),P('c2','Crunch','core','xc2'),P('c3','Leg raise','core','xc3'),
+  P('c4','Russian twist','core','xc4'),P('c5','Ab wheel','core','xc5'),P('c6','Mountain climber','core','climber'),
+  P('k1','Tapis roulant','cardio','xk1'),P('k2','Cyclette','cardio','xk2'),P('k3','Vogatore','cardio','xk3'),
+  P('k4','Corda','cardio','xk4'),P('k5','Ellittica','cardio','xk5'),P('k6','Nuoto','cardio','xk6'),
+  P('p7','Panca manubri','petto','xp7'),P('p8','Panca inclinata manubri','petto','xp8'),P('p9','Pec deck','petto','xp9'),P('p10','Croci con manubri','petto','xp10'),P('p11','Panca declinata','petto','xp11'),P('s7','Stacco sumo','schiena','xs7'),P('s8','T-bar row','schiena','xs8'),P('s9','Pullover manubrio','schiena','xs9'),P('s10','Trazioni presa supina','schiena','xs10'),P('s11','Lat machine presa stretta','schiena','xs11'),P('g7','Hack squat','gambe','xg7'),P('g8','Front squat','gambe','xg8'),P('g9','Goblet squat','gambe','xg9'),P('g10','Squat bulgaro','gambe','xg10'),P('g11','Hip thrust','gambe','xg11'),P('g12','Stacco rumeno','gambe','xg12'),P('g13','Calf raise seduto','gambe','xg14'),P('h7','Alzate frontali','spalle','xh7'),P('h8','Upright row','spalle','xh8'),P('h9','Push press','spalle','xh9'),P('h10','Lento avanti seduto','spalle','xh10'),P('b7','Curl manubri alternati','braccia','xb7'),P('b8','Curl bilanciere EZ','braccia','xb8'),P('b9','Curl alla panca Scott','braccia','xb9'),P('b10','Curl su panca inclinata','braccia','xb10'),P('b11','Kickback tricipiti','braccia','xb11'),P('b12','Panca presa stretta','braccia','xb12'),P('c7','Crunch obliquo','core','xc7'),P('c8','Crunch inverso','core','xc8'),P('c9','Rope ab pulldown','core','xc9'),P('c10','Crunch machine','core','xc10'),P('k7','Burpees','cardio','xk7'),P('k8','Jump squat','cardio','xk8'),P('k9','Knee tuck jump','cardio','xk9')
 ];
 
 /* suggerimenti riscaldamento / post allenamento: [testo, minuti] */
@@ -516,6 +592,16 @@ S.mins=S.mins||{};
 S.active=(S.days.find(d=>d.id===S.active)||S.days[(new Date().getDay()+6)%7]).id;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const day=()=>S.days.find(d=>d.id===S.active);
+const ALIAS={"p1": "bench press barbell panca bilanciere chest pettorali pecs", "p2": "incline bench press panca inclinata bilanciere pettorali alti upper chest", "p3": "cable crossover cable fly croci cavi cavo pettorali", "p4": "chest press machine macchina pettorali pressa toracica", "p5": "push up pushup flessioni piegamenti corpo libero", "p6": "dips parallel bars parallele tricipiti petto", "p7": "dumbbell bench press panca piana manubri", "p8": "incline dumbbell press panca inclinata manubri", "p9": "peck deck pec fly butterfly macchina farfalla croci macchina", "p10": "dumbbell fly flyes croci manubri panca piana aperture", "p11": "decline bench press declinata bilanciere manubri pettorali bassi", "s1": "pull up pullup chin up sbarra trazioni alla sbarra dorsali", "s2": "lat pulldown wide grip lat machine tirate alto presa larga dorsali", "s3": "barbell row bent over row rematore piegato bilanciere", "s4": "seated cable row pulley rematore al cavo basso seduto", "s5": "deadlift stacco classico bilanciere terra schiena", "s6": "dumbbell row single arm rematore manubrio un braccio", "s7": "sumo deadlift stacco sumo gambe larghe", "s8": "t bar row rematore t-bar barra a t", "s9": "pullover dumbbell pullover manubrio dorsali gabbia toracica", "s10": "chin up supinated pull up presa inversa sotto trazioni supine", "s11": "close grip pulldown pulldown presa stretta triangolo tirate", "g1": "squat back squat accosciata bilanciere quadricipiti glutei", "g2": "leg press pressa orizzontale 45 gradi cosce", "g3": "lunge lunges affondo passo avanti", "g4": "leg extension estensioni gambe quadricipiti macchina", "g5": "leg curl lying seated femorali flessioni gambe macchina", "g6": "calf raise standing polpacci in piedi calves", "g7": "hack squat macchina hack accosciata", "g8": "front squat squat frontale anteriore bilanciere", "g9": "goblet squat squat con manubrio kettlebell", "g10": "bulgarian split squat affondo bulgaro monopodalico", "g11": "hip thrust glute bridge ponte glutei bacino spinta anche", "g12": "romanian deadlift stiff leg rdl stacco gambe tese femorali", "g13": "seated calf raise polpacci seduto soleo", "h1": "military press overhead press shoulder press lento avanti bilanciere spalle", "h2": "lateral raise side raise alzate laterali manubri deltoidi", "h3": "rear delt fly bent over raise alzate busto flesso deltoidi posteriori", "h4": "arnold press shoulder press manubri rotazione spalle", "h5": "face pull tirate al viso cavo deltoidi posteriori", "h6": "shrug shrugs scrollate di spalle trapezio manubri bilanciere", "h7": "front raise alzate frontali deltoidi anteriori", "h8": "upright row tirate al mento rematore verticale trapezio", "h9": "push press spinta con gambe bilanciere sopra testa", "h10": "seated shoulder press lento avanti seduto panca spalle", "b1": "barbell curl curl bilanciere bicipiti", "b2": "hammer curl curl martello presa neutra avambracci", "b3": "triceps pushdown pressdown tricipiti ai cavi corda", "b4": "french press skull crusher lying triceps extension tricipiti sdraiato", "b5": "concentration curl curl concentrato bicipiti seduto", "b6": "bench dips dip su panca tricipiti", "b7": "alternating dumbbell curl curl alternato manubri bicipiti", "b8": "ez bar curl curl barra ez bicipiti", "b9": "preacher curl scott curl panca scott bicipiti", "b10": "incline dumbbell curl curl panca inclinata bicipiti", "b11": "triceps kickback kick back tricipiti manubrio", "b12": "close grip bench press panca presa stretta tricipiti", "c1": "plank plancia addominali isometrico core", "c2": "crunch crunches addominali alti sit up", "c3": "hanging leg raise sollevamento gambe alla sbarra addome basso", "c4": "russian twist rotazioni russe obliqui torsioni", "c5": "ab wheel ab roller rotella addominali", "c6": "mountain climber scalatore alpinista core cardio", "c7": "oblique crunch crunch obliquo laterale", "c8": "reverse crunch crunch inverso addome basso", "c9": "rope ab pulldown crunch al cavo corda addominali", "c10": "crunch machine macchina addominali", "k1": "treadmill running corsa tappeto", "k2": "bike cyclette spinning bicicletta stationary cycling", "k3": "rowing machine rower vogatore remoergometro", "k4": "jump rope skipping salto corda", "k5": "elliptical cross trainer ellittica", "k6": "swimming swim nuoto piscina", "k7": "burpee burpees", "k8": "jump squat squat salto saltati", "k9": "knee tuck jump salti ginocchia al petto"};
+/* sinonimi nascosti IT/EN aggiuntivi (non visibili all'utente) */
+const EXTRA={p1:"flat bench bb bench press chest press barbell",p2:"incline barbell upper pecs panca 30 gradi",p3:"chest fly cable chest fly pectoral fly high to low low to high croci ai cavi",p4:"machine chest press pectoral machine seated chest press",p5:"press up pushups floor press a terra",p6:"chest dips tricep dips dip alle parallele",p7:"db bench dumbbell chest press flat dumbbell press",p8:"incline db press incline dumbbell chest press upper pecs",p9:"pec deck fly pectoral fly chest fly machine pectoral machine peck fly",p10:"pectoral fly chest fly db fly flat fly dumbbell chest fly croci piane",p11:"decline press lower chest pettorali bassi",s1:"pull ups pullups chin ups lat pull up trazione sbarra",s2:"lat pull down lat pulldown pulldown lats lat machine presa larga",s3:"bb row bent row row rematore",s4:"low row seated row cable row low pulley pulley",s5:"dead lift conventional deadlift stacco",s6:"db row one arm row single arm dumbbell row rematore con manubrio",s7:"sumo dl wide stance deadlift",s8:"t-bar row tbar row landmine row",s9:"db pullover lats pullover",s10:"underhand pull up supinated chin up chinups",s11:"close grip lat pulldown v bar pulldown narrow grip",g1:"squats back squats barbell squat accosciate",g2:"leg press machine leg pressa 45",g3:"lunges walking lunge split lunge reverse lunge forward lunge affondi",g4:"leg extensions quad extension quadriceps machine",g5:"hamstring curl lying leg curl seated leg curl femorali",g6:"calf raises calves standing calf raise polpacci",g7:"hack squat machine",g8:"front squats barbell front squat",g9:"goblet squats kettlebell squat",g10:"bulgarian split squats rear foot elevated split squat bss",g11:"hip thrusts glute bridge glutes gluteus barbell hip thrust",g12:"rdl romanian dl stiff leg deadlift hamstrings",g13:"seated calf calves soleus",h1:"ohp overhead press military press shoulder press standing press",h2:"lateral raises side raises side delts lateral dumbbell raise lateral delt",h3:"rear delt raise rear delt fly reverse fly bent over lateral raise posterior delts",h4:"arnold dumbbell press",h5:"facepull rear delts rope face pull",h6:"shrugs traps trapezius",h7:"front raises anterior delts",h8:"upright rows traps delts",h9:"push press barbell push press",h10:"seated overhead press seated press seated dumbbell press",b1:"bb curl barbell curls biceps curl",b2:"hammer curls neutral grip curl forearms brachialis",b3:"tricep pushdown triceps pushdown cable pushdown rope pushdown triceps extension pressdown",b4:"skull crushers skullcrusher lying triceps extension ez bar triceps",b5:"concentration curls seated curl biceps",b6:"bench dip tricep dips chair dips",b7:"alternate curl alternating dumbbell curls db curl biceps",b8:"ez curl curl bar curl ez",b9:"preacher curls scott bench curl",b10:"incline curl incline dumbbell curls biceps stretch",b11:"tricep kickback kickbacks triceps extension db",b12:"close grip bench cgbb triceps bench",c1:"planks forearm plank front plank abs core hold",c2:"crunches abs sit-up situp upper abs",c3:"leg raises hanging leg raises knee raise hanging knee raise lower abs",c4:"russian twists obliques twist",c5:"ab roller wheel rollout ab rollout",c6:"mountain climbers climbers",c7:"side crunch obliques",c8:"reverse crunches lower abs",c9:"cable crunch kneeling cable crunch abs",c10:"ab machine abs machine",k1:"treadmill running run jogging jog tapis roulant",k2:"exercise bike stationary bike cycling spinning bike",k3:"rower row machine rowing erg concept2",k4:"jump rope skipping rope jumping rope",k5:"cross trainer elliptical trainer",k6:"swim swimming pool",k7:"burpees full body cardio",k8:"jump squats squat jumps plyometric",k9:"tuck jumps knee tuck jumps plyometric"};
+Object.keys(EXTRA).forEach(k=>{ALIAS[k]=((ALIAS[k]||'')+' '+EXTRA[k]).trim()});
+/* sinonimi nascosti per riscaldamento / post allenamento / recupero */
+const ALIAS_T={'Cardio leggero':'light cardio warm up jog easy cardio','Mobilità articolare':'joint mobility mobility drills','Rotazioni spalle':'shoulder rotations arm circles shoulder circles','Rotazioni anche e bacino':'hip circles hip rotations pelvis rotations','Band pull-apart':'band pull apart resistance band elastic band banda elastica elastico rear delts','Squat a corpo libero':'bodyweight squat air squat squats no weights','Gatto-cammello':'cat cow cat camel','Serie di riscaldamento leggere':'warm up sets warmup sets light sets ramp up','Defaticamento cardio':'cool down cooldown cardio easy cardio','Stretching pettorali':'chest stretch pec stretch','Stretching schiena':'back stretch lats stretch','Stretching gambe':'leg stretch quads hamstrings stretch','Stretching spalle e braccia':'shoulder stretch arm stretch triceps biceps stretch','Foam roller':'foam rolling roller massage self myofascial release smr rullo','Respirazione profonda':'deep breathing breathwork breathing exercise','Camminata leggera':'light walk walking easy walk','Riposo completo':'full rest rest day day off','Mobilità':'mobility flexibility','Stretching':'stretch stretches flexibility','Sonno 7-9 h':'sleep rest night sonno','Idratazione':'hydration water drink acqua','Proteine':'protein nutrition diet','Sauna / massaggio':'sauna massage spa'};
+const NRM=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[-_/]+/g,' ');
+const matchQ=(hay,q)=>{const h=NRM(hay);return NRM(q).split(/\s+/).filter(Boolean).every(w=>h.includes(w))};
+const hit=(e,q)=>matchQ(e.name+' '+(ALIAS[e.id]||''),q);
+const hitT=(t,q)=>matchQ(t+' '+(ALIAS_T[t]||''),q);
 const exById=id=>PRESETS.concat(S.customs).find(e=>e.id===id);
 const fmtRest=v=>{v=parseInt(v,10);return !v?'nessuno':v<60?v+'s':Math.floor(v/60)+'m'+(v%60?' '+v%60+'s':'')};
 const fmtKg=v=>v>=1000?(v/1000).toFixed(1).replace('.',',')+' t':Math.round(v)+' kg';
@@ -533,13 +619,13 @@ const FS={pick:{cat:(BCATS.find(c=>c.id===S.pk)||CATS[0]).id,q:''},learn:{cat:CA
 FS.pick.mk=catOf(FS.pick.cat).id; /* categoria dei nuovi esercizi creati dal foglio */
 const FB={pick:()=>tilesH('pick'),learn:()=>tilesH('learn'),you:()=>wlist()};
 const fq=s=>FS[s].q.trim().toLowerCase();
-const fex=s=>{const q=fq(s),c=FS[s].cat;return PRESETS.concat(S.customs).filter(e=>q?e.name.toLowerCase().includes(q):c==='all'||e.cat===c)};
+const fex=s=>{const q=fq(s),c=FS[s].cat;return PRESETS.concat(S.customs).filter(e=>q?hit(e,q):c==='all'||e.cat===c)};
 function tilesH(s){
   const l=fex(s),d=s==='pick'?day():null,pos=e=>d.items.findIndex(i=>i.exId===e.id);
   return l.length?l.map(e=>{const col=catOf(e.cat).color;
     return s==='pick'
       ?`<button class="tile ${pos(e)>=0?'sel':''}" style="--c:${col}" data-a="pick" data-id="${e.id}">${e.id[0]==='u'?`<span class="cdel" data-a="delc" data-id="${e.id}">${ui('x')}</span>`:''}<span class="tick">${pos(e)>=0?pos(e)+1:''}</span>${exIcon(e)}<span class="nm">${esc(e.name)}<small>${kgTxt(wOf(e.id).kg)}</small></span></button>`
-      :`<button class="tile" style="--c:${col}" data-a="lex" data-id="${e.id}">${exIcon(e)}<span class="nm">${esc(e.name)}</span></button>`}).join('')
+      :`<button class="tile${IMGS[e.id]?' im':''}" style="--c:${col}" data-a="lex" data-id="${e.id}">${IMGS[e.id]?`<span class="timg"><img loading="lazy" src="${IMG_BASE}${IMGS[e.id]}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('err')"></span><span class="ti">${exIcon(e)}</span>`:exIcon(e)}<span class="nm">${esc(e.name)}</span></button>`}).join('')
     :'<div class="empty" style="grid-column:1/-1">Nessun esercizio trovato</div>';
 }
 const fbar=s=>`<div class="sbar">${ui('search')}<input class="txt" id="fq-${s}" data-f="fq" data-s="${s}" maxlength="40" placeholder="Cerca esercizio…" autocomplete="off" value="${esc(FS[s].q)}"><button class="sclr" data-a="fclr" data-s="${s}" aria-label="Cancella ricerca" ${FS[s].q?'':'hidden'}>${ui('x')}</button></div>
@@ -630,13 +716,47 @@ function wlist(){
   const cat=FS.you.cat,q=fq('you'),multi=!!q||cat==='all',ex=PRESETS.concat(S.customs),out=[cat==='all'&&!q?defCard():''];
   const card=(name,col,rows)=>rows.length?`<div class="wcard">${multi?`<div class="wh"><span class="dot" style="background:${col}"></span><span class="grow">${name}</span></div>`:''}${rows.join('')}</div>`:'';
   CATS.forEach(c=>{if(!multi&&cat!==c.id)return;
-    out.push(card(c.name,c.color,ex.filter(e=>e.cat===c.id&&(!q||e.name.toLowerCase().includes(q))).map(e=>exRow(e,c))))});
+    out.push(card(c.name,c.color,ex.filter(e=>e.cat===c.id&&(!q||hit(e,q))).map(e=>exRow(e,c))))});
   ['warm','cool','rest'].forEach(k=>{if(!multi&&cat!==k)return;
-    out.push(card(SEC[k][0],SEC[k][2],minList(k).filter(t=>!q||t.toLowerCase().includes(q)).map(t=>minRow(k,t))))});
+    out.push(card(SEC[k][0],SEC[k][2],minList(k).filter(t=>!q||hitT(t,q)).map(t=>minRow(k,t))))});
   return out.join('')||'<div class="empty" style="margin-top:14px">Nessun risultato</div>';
 }
 /* ---------- Impara: guida tecnica degli esercizi [come farlo, posizione del corpo, cosa evitare] ---------- */
 const GUIDE={
+p7:[`Sdraiato, spingi i manubri sopra il petto fino a braccia quasi distese e scendi lento ai lati del petto.`,`Scapole addotte, piedi a terra, polsi sopra i gomiti, manubri allineati.`,`Far cadere i manubri in fuori, gomiti troppo larghi, inarcare la schiena.`],
+p8:[`Con panca a 30-45°, spingi i manubri in alto e scendi fino a sentire lo stiramento del petto alto.`,`Schiena appoggiata, scapole indietro, gomiti a circa 45-60° dal busto.`,`Inclinazione eccessiva, rimbalzi in basso, spalle che si alzano.`],
+p9:[`Porta le maniglie davanti al petto con gomiti appena flessi, stringi e torna lentamente.`,`Schiena appoggiata, petto in fuori, spalle basse, gomiti all'altezza del petto.`,`Spalle in avanti, slancio, escursione eccessiva dietro la linea del busto.`],
+p10:[`Con gomiti leggermente flessi, apri le braccia ad arco fino allo stiramento e riportale insieme sopra il petto.`,`Sdraiato con scapole addotte, piedi a terra, angolo dei gomiti costante.`,`Trasformare il gesto in una spinta, scendere troppo, usare pesi eccessivi.`],
+p11:[`Su panca declinata, scendi alla parte bassa del petto e spingi fino a distendere le braccia.`,`Piedi ben bloccati, scapole addotte, polsi dritti, traiettoria controllata.`,`Rimbalzare sul petto, carichi alti senza assistente, gomiti larghi.`],
+s7:[`Piedi larghi e punte aperte, afferra la barra con presa stretta e spingi il pavimento estendendo anche e ginocchia.`,`Schiena neutra, petto alto, ginocchia in linea con le punte, barra vicina al corpo.`,`Schiena arrotondata, anche che salgono prima delle spalle, barra lontana.`],
+s8:[`Tira la barra verso il petto portando i gomiti indietro e scendi con controllo.`,`Ginocchia flesse, busto inclinato, schiena neutra, sguardo avanti al pavimento.`,`Slancio col busto, schiena curva, tirare con le braccia.`],
+s9:[`Sdraiato, porta il manubrio dietro la testa con braccia quasi distese e riportalo sopra il petto.`,`Scapole appoggiate, gomiti leggermente flessi, core attivo, bacino stabile.`,`Piegare troppo i gomiti, inarcare la schiena, pesi eccessivi.`],
+s10:[`Presa supina alla larghezza delle spalle: tira il petto verso la sbarra e scendi controllato.`,`Scapole giù e indietro, core contratto, gambe ferme.`,`Slancio, mento in avanti, non scendere a braccia distese.`],
+s11:[`Con la maniglia stretta, tira verso il petto alto portando i gomiti vicino ai fianchi.`,`Cosciali bloccati, petto in fuori, busto leggermente indietro.`,`Dondolare, alzare le spalle, tirare con le sole braccia.`],
+g7:[`Spalle sotto i cuscini, scendi piegando le ginocchia e risali spingendo sui piedi.`,`Schiena appoggiata, piedi a metà pedana, ginocchia in linea con le punte.`,`Bloccare le ginocchia in alto, staccare il bacino, escursione corta.`],
+g8:[`Bilanciere sulle spalle anteriori, scendi in squat mantenendo il busto verticale e risali.`,`Gomiti alti, core attivo, ginocchia in linea con le punte.`,`Gomiti che cadono, talloni che si staccano, busto che si piega.`],
+g9:[`Tieni un manubrio al petto, scendi in squat profondo e risali spingendo sui piedi.`,`Gomiti dentro le ginocchia, petto alto, schiena neutra.`,`Ginocchia verso l'interno, schiena curva, scendere di colpo.`],
+g10:[`Piede posteriore su una panca, scendi con il ginocchio davanti a circa 90° e risali.`,`Busto eretto, peso sul piede anteriore, bacino dritto.`,`Ginocchio che cede all'interno, passo troppo corto, busto in avanti.`],
+g11:[`Schiena alta su una panca, spingi i fianchi in alto con il bilanciere fino ad allineare busto e cosce.`,`Mento verso il petto, piedi a terra, ginocchia a 90° in alto.`,`Inarcare la lombare, spingere sulle punte, fermarsi a metà.`],
+g12:[`Con ginocchia appena flesse, porta i fianchi indietro facendo scendere la barra lungo le gambe e risali.`,`Schiena neutra, petto alto, barra a contatto con le gambe.`,`Schiena arrotondata, piegare troppo le ginocchia, barra lontana.`],
+g13:[`Da seduto con peso sulle cosce, sali sulle punte, pausa breve e scendi fino allo stiramento.`,`Ginocchia a 90°, avampiede sul rialzo, busto dritto.`,`Rimbalzi, escursione ridotta, caviglie che cedono.`],
+h7:[`Alza i manubri davanti a te fino all'altezza delle spalle e scendi lento.`,`In piedi, core attivo, gomiti appena flessi, spalle basse.`,`Slancio col busto, salire oltre le spalle, pesi eccessivi.`],
+h8:[`Tira la barra lungo il corpo fino al petto alto con i gomiti sopra i polsi, poi scendi controllato.`,`Presa media, busto eretto, barra vicina al corpo.`,`Gomiti sotto i polsi, presa troppo stretta, slancio.`],
+h9:[`Con una piccola flessione delle gambe, spingi la barra sopra la testa usando la spinta delle gambe.`,`Piedi alla larghezza delle spalle, core in tensione, costole basse.`,`Inarcare la schiena, spinta senza coordinazione, carico eccessivo.`],
+h10:[`Da seduto con schienale, spingi il bilanciere sopra la testa e scendi fino al mento.`,`Schiena appoggiata, piedi a terra, gomiti sotto i polsi.`,`Inarcare la schiena, scendere dietro la nuca, bloccare i gomiti di colpo.`],
+b7:[`Fletti un gomito alla volta ruotando il palmo verso l'alto, poi scendi lento.`,`In piedi, gomiti fermi ai fianchi, spalle basse.`,`Dondolare col busto, gomiti che avanzano, ritorno veloce.`],
+b8:[`Con la barra EZ, fletti i gomiti portando il peso verso le spalle e scendi controllato.`,`Gomiti fermi ai fianchi, polsi neutri, busto eretto.`,`Slancio, spalle in avanti, escursione parziale.`],
+b9:[`Braccia appoggiate al cuscino, fletti i gomiti e scendi lentamente fino a quasi distendere.`,`Ascelle appoggiate, schiena dritta, polsi neutri.`,`Staccare i gomiti, scendere di colpo, schiena che si inarca.`],
+b10:[`Seduto su panca inclinata, lascia le braccia pendere e fletti i gomiti senza muovere le spalle.`,`Schiena appoggiata, spalle indietro, gomiti verticali.`,`Spalle in avanti, slancio, escursione corta.`],
+b11:[`Busto inclinato con gomito a 90°, distendi il braccio indietro e torna controllato.`,`Schiena piatta, gomito alto e fermo, polso neutro.`,`Muovere il gomito, slancio, carichi troppo pesanti.`],
+b12:[`Con presa poco più stretta delle spalle, scendi al petto tenendo i gomiti vicini e spingi.`,`Scapole addotte, gomiti vicini al busto, piedi a terra.`,`Presa troppo stretta, gomiti larghi, rimbalzi.`],
+c7:[`Sdraiato, porta una spalla verso il ginocchio opposto contraendo l'obliquo e torna lento.`,`Piedi a terra, mani leggere dietro la testa, collo neutro.`,`Tirare il collo, slancio, scendere di colpo.`],
+c8:[`Sdraiato, porta le ginocchia al petto sollevando il bacino dal pavimento e scendi controllato.`,`Schiena appoggiata, ginocchia flesse, movimento lento.`,`Slancio, usare le gambe come leva, inarcare la lombare.`],
+c9:[`In ginocchio al cavo, tira la corda verso il basso flettendo il busto e risali controllato.`,`Anche ferme, addome contratto, gomiti vicini alla testa.`,`Tirare con le braccia, ruotare il busto, schiena che cede.`],
+c10:[`Seduto alla macchina, fletti il busto contraendo l'addome e torna lentamente.`,`Schiena ben appoggiata, piedi stabili, respirazione regolare.`,`Slancio, tirare con le braccia, carichi eccessivi.`],
+k7:[`Dalla posizione eretta, scendi in push-up, torna in piedi e salta in alto con le braccia sopra la testa.`,`Core attivo, atterraggio morbido, ritmo regolare.`,`Bacino che cede nel push-up, atterraggio rigido, perdere la forma.`],
+k8:[`Scendi in squat e salta in verticale; atterra morbido con le ginocchia flesse.`,`Piedi alla larghezza delle spalle, busto eretto, braccia a dare slancio.`,`Ginocchia verso l'interno, atterraggio rumoroso, squat poco profondo.`],
+k9:[`Salta in alto portando le ginocchia verso il petto e atterra morbido.`,`Core attivo, braccia a dare spinta, atterraggio sugli avampiedi.`,`Atterrare con le gambe rigide, perdere equilibrio.`],
 p1:[`Impugna il bilanciere poco oltre la larghezza delle spalle, scendi controllato fino a sfiorare il petto e spingi in alto fino a distendere quasi del tutto i gomiti.`,`Scapole addotte e depresse, piedi ben piantati a terra, glutei e testa appoggiati alla panca, polsi dritti sopra i gomiti.`,`Rimbalzare il bilanciere sul petto, staccare glutei o testa dalla panca, aprire i gomiti a 90° rispetto al busto, fare carichi alti senza assistente.`],
 p2:[`Con la panca inclinata di 30-45°, scendi verso la parte alta del petto e spingi in verticale.`,`Schiena e scapole ben appoggiate allo schienale, piedi a terra, gomiti a circa 45-60° dal busto.`,`Inclinazione troppo alta, che sposta il lavoro sulle spalle; gomiti troppo larghi; inarcare la schiena.`],
 p3:[`Porta le mani davanti al petto con un arco ampio, gomiti appena flessi, e torna lentamente controllando lo stiramento.`,`Un piede avanti per stabilità, busto leggermente inclinato, petto in fuori, spalle basse.`,`Piegare e stendere i gomiti come in una spinta, alzare le spalle verso le orecchie, dare slancio con il busto, scendere oltre lo stiramento comodo.`],
@@ -936,7 +1056,7 @@ const foot=(a,t='Fatto')=>`<div class="sf"><button class="btn" data-a="${a}">${t
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)};
 
 function picker(){
-  return head('Scegli esercizi',1)+`<div class="sb">${fbar('pick')}${fbody('pick','grid')}
+  return head('Scegli esercizi')+`<div class="sb">${fbar('pick')}${fbody('pick','grid')}
   <div class="addrow"><input class="txt" id="cn" maxlength="40" placeholder="Nuovo esercizio" autocomplete="off"><button class="btn inline" data-a="mk">Crea</button></div></div>`+foot('close');
 }
 function secSheet(k){
