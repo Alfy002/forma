@@ -1,7 +1,7 @@
 {
-  "name": "Schedina Palestra",
-  "short_name": "Schedina",
-  "description": "La tua scheda di allenamento",
+  "name": "Forma",
+  "short_name": "Forma",
+  "description": "Il tuo gym bro digitale",
   "lang": "it",
   "start_url": "./index.html",
   "scope": "./",
