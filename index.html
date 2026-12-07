@@ -37,6 +37,7 @@ h1{font-family:var(--serif);font-size:30px;font-weight:500;line-height:1.15;marg
 .chip{flex:none;padding:8px 14px;border-radius:999px;background:var(--sf);border:1px solid var(--line);color:var(--mu);font-size:14px;font-weight:400;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .chip .ic{width:14px;height:14px;stroke-width:2}
 .chip.on{background:var(--acs);border-color:var(--ac);color:var(--tx)}
+.chip.fc.on{background:color-mix(in srgb,var(--c) 16%,transparent);border-color:var(--c)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags .chip.on{background:rgba(111,181,176,.16);border-color:var(--calm);color:var(--tx)}
 .dh{display:flex;align-items:center;gap:6px;margin-top:18px;min-height:36px}
@@ -73,6 +74,7 @@ button:active,.chip:active,.tile:active{filter:brightness(.78)}
 .rl .it:active{filter:brightness(.78)}
 .dragging .it.drag{filter:brightness(.78)}
 .tile[data-a="pick"]:active{filter:none}
+#sheet:has(#dn) button:active{filter:none}
 .rest-card{margin-top:14px;padding:26px 18px;border-radius:var(--r);background:var(--sf);border:1px solid var(--line);text-align:center}
 .rest-card .ic{width:40px;height:40px;stroke-width:1.4;color:var(--calm);margin:0 auto 8px}
 .rest-card.ac .ic{color:var(--ac)}
@@ -540,20 +542,20 @@ const P=(id,name,cat,icon)=>({id,name,cat,icon});
 const PRESETS=[
   P('p1','Panca piana','petto','xp1'),P('p2','Panca inclinata','petto','xp2'),P('p3','Croci ai cavi','petto','xp3'),
   P('p4','Chest press','petto','xp4'),P('p5','Push-up','petto','pushup'),P('p6','Dip','petto','xp6'),
-  P('s1','Trazioni','schiena','xs1'),P('s2','Lat machine','schiena','xs2'),P('s3','Rematore bilanciere','schiena','xs3'),
-  P('s4','Pulley basso','schiena','xs4'),P('s5','Stacco da terra','schiena','xs5'),P('s6','Rematore manubrio','schiena','xs6'),
+  P('s1','Trazioni','schiena','xs1'),P('s2','Lat machine','schiena','xs2'),P('s3','Rematore (bilanciere)','schiena','xs3'),
+  P('s4','Pulley basso','schiena','xs4'),P('s5','Stacco da terra','schiena','xs5'),P('s6','Rematore (manubrio)','schiena','xs6'),
   P('g1','Squat','gambe','xg1'),P('g2','Leg press','gambe','xg2'),P('g3','Affondi','gambe','xg3'),
-  P('g4','Leg extension','gambe','legext'),P('g5','Leg curl sdraiato','gambe','legcurl'),P('g6','Calf raise','gambe','xg6'),
+  P('g4','Leg extension','gambe','legext'),P('g5','Leg curl (sdraiato)','gambe','legcurl'),P('g6','Calf raise','gambe','xg6'),
   P('h1','Military press','spalle','xh1'),P('h2','Alzate laterali','spalle','xh2'),P('h3','Alzate posteriori','spalle','xh3'),
   P('h4','Arnold press','spalle','xh4'),P('h5','Face pull','spalle','xh5'),P('h6','Shrug','spalle','xh6'),
-  P('b1','Curl bilanciere','braccia','xb1'),P('b2','Curl a martello','braccia','xb2'),P('b3','Push-down tricipiti','braccia','cable'),
-  P('b4','French press','braccia','xb4'),P('b5','Curl concentrato','braccia','xb5'),P('b6','Dip su panca','braccia','xb6'),
+  P('b1','Curl (bilanciere)','braccia','xb1'),P('b2','Curl a martello','braccia','xb2'),P('b3','Push-down (tricipiti)','braccia','cable'),
+  P('b4','French press (bilanciere)','braccia','xb4'),P('b5','Curl concentrato','braccia','xb5'),P('b6','Dip su panca','braccia','xb6'),
   P('c1','Plank','core','xc1'),P('c2','Crunch','core','xc2'),P('c3','Leg raise','core','xc3'),
   P('c4','Russian twist','core','xc4'),P('c5','Ab wheel','core','xc5'),P('c6','Mountain climber','core','climber'),
   P('k1','Tapis roulant','cardio','xk1'),P('k2','Cyclette','cardio','xk2'),P('k3','Vogatore','cardio','xk3'),
   P('k4','Corda','cardio','xk4'),P('k5','Ellittica','cardio','xk5'),P('k6','Nuoto','cardio','xk6'),
-  P('p7','Panca manubri','petto','xp7'),P('p8','Panca inclinata manubri','petto','xp8'),P('p9','Pectoral fly','petto','xp9'),P('p10','Croci con manubri','petto','xp10'),P('p11','Panca declinata','petto','xp11'),P('s7','Stacco sumo','schiena','xs7'),P('s8','T-bar row','schiena','xs8'),P('s9','Pullover manubrio','schiena','xs9'),P('s10','Trazioni presa supina','schiena','xs10'),P('s11','Lat machine presa stretta','schiena','xs11'),P('g7','Hack squat','gambe','xg7'),P('g8','Front squat','gambe','xg8'),P('g9','Goblet squat','gambe','xg9'),P('g10','Squat bulgaro','gambe','xg10'),P('g11','Hip thrust','gambe','xg11'),P('g12','Stacco rumeno','gambe','xg12'),P('g13','Calf raise seduto','gambe','xg14'),P('h7','Alzate frontali','spalle','xh7'),P('h8','Upright row','spalle','xh8'),P('h9','Push press','spalle','xh9'),P('h10','Lento avanti seduto','spalle','xh10'),P('b7','Curl manubri alternati','braccia','xb7'),P('b8','Curl bilanciere EZ','braccia','xb8'),P('b9','Curl alla panca Scott','braccia','xb9'),P('b10','Curl su panca inclinata','braccia','xb10'),P('b11','Kickback tricipiti','braccia','xb11'),P('b12','Panca presa stretta','braccia','xb12'),P('c7','Crunch obliquo','core','xc7'),P('c8','Crunch inverso','core','xc8'),P('c9','Rope ab pulldown','core','xc9'),P('c10','Crunch machine','core','xc10'),P('k7','Burpees','cardio','xk7'),P('k8','Jump squat','cardio','xk8'),P('k9','Knee tuck jump','cardio','xk9'),
-P('p12','Incline chest press','petto','xp2'),P('h11','Shoulder press','spalle','xh10'),P('h12','Reverse pectoral fly','spalle','xh3'),P('s12','Chest supported row','schiena','xs4'),P('g14','Leg curl seduto','gambe','legcurl'),P('g15','Calf extension','gambe','xg6'),P('b13','Hammer curl seduto','braccia','xb2'),P('b14','Preacher curl EZ','braccia','xb9')
+  P('p7','Panca (manubri)','petto','xp7'),P('p8','Panca inclinata (manubri)','petto','xp8'),P('p9','Pectoral fly','petto','xp9'),P('p10','Croci (manubri)','petto','xp10'),P('p11','Panca declinata','petto','xp11'),P('s7','Stacco sumo','schiena','xs7'),P('s8','T-bar row','schiena','xs8'),P('s9','Pullover (manubrio)','schiena','xs9'),P('s10','Trazioni (presa supina)','schiena','xs10'),P('s11','Lat machine (presa stretta)','schiena','xs11'),P('g7','Hack squat','gambe','xg7'),P('g8','Front squat','gambe','xg8'),P('g9','Goblet squat','gambe','xg9'),P('g10','Squat bulgaro','gambe','xg10'),P('g11','Hip thrust','gambe','xg11'),P('g12','Stacco rumeno','gambe','xg12'),P('g13','Calf raise (seduto)','gambe','xg14'),P('h7','Alzate frontali','spalle','xh7'),P('h8','Upright row','spalle','xh8'),P('h9','Push press','spalle','xh9'),P('h10','Lento avanti (seduto)','spalle','xh10'),P('b7','Curl (manubri alternati)','braccia','xb7'),P('b8','Curl (bilanciere EZ)','braccia','xb8'),P('b9','Curl alla panca Scott','braccia','xb9'),P('b10','Curl (panca inclinata)','braccia','xb10'),P('b11','Kickback (tricipiti)','braccia','xb11'),P('b12','Panca (presa stretta)','braccia','xb12'),P('c7','Crunch obliquo','core','xc7'),P('c8','Crunch inverso','core','xc8'),P('c9','Rope ab pulldown','core','xc9'),P('c10','Crunch machine','core','xc10'),P('k7','Burpees','cardio','xk7'),P('k8','Jump squat','cardio','xk8'),P('k9','Knee tuck jump','cardio','xk9'),
+P('p12','Incline chest press','petto','xp2'),P('h11','Shoulder press','spalle','xh10'),P('h12','Reverse pectoral fly','spalle','xh3'),P('s12','Chest supported row','schiena','xs4'),P('g14','Leg curl (seduto)','gambe','legcurl'),P('g15','Calf extension','gambe','xg6'),P('b13','Hammer curl (seduto)','braccia','xb2'),P('b14','Preacher curl (EZ)','braccia','xb9'),P('b15','French press (manubri)','braccia','xb4')
 ];
 
 /* suggerimenti riscaldamento / post allenamento: [testo, minuti] */
@@ -602,7 +604,7 @@ const ALIAS={"p1": "bench press barbell panca bilanciere chest pettorali pecs", 
 /* sinonimi nascosti IT/EN aggiuntivi (non visibili all'utente) */
 const EXTRA={p1:"flat bench bb bench press chest press barbell",p2:"incline barbell upper pecs panca 30 gradi",p3:"chest fly cable chest fly pectoral fly high to low low to high croci ai cavi",p4:"machine chest press pectoral machine seated chest press",p5:"press up pushups floor press a terra",p6:"chest dips tricep dips dip alle parallele",p7:"db bench dumbbell chest press flat dumbbell press",p8:"incline db press incline dumbbell chest press upper pecs",p9:"pec deck fly pectoral fly chest fly machine pectoral machine peck fly",p10:"pectoral fly chest fly db fly flat fly dumbbell chest fly croci piane",p11:"decline press lower chest pettorali bassi",s1:"pull ups pullups chin ups lat pull up trazione sbarra",s2:"lat pull down lat pulldown pulldown lats lat machine presa larga",s3:"bb row bent row row rematore",s4:"low row seated row cable row low pulley pulley",s5:"dead lift conventional deadlift stacco",s6:"db row one arm row single arm dumbbell row rematore con manubrio",s7:"sumo dl wide stance deadlift",s8:"t-bar row tbar row landmine row",s9:"db pullover lats pullover",s10:"underhand pull up supinated chin up chinups",s11:"close grip lat pulldown v bar pulldown narrow grip",g1:"squats back squats barbell squat accosciate",g2:"leg press machine leg pressa 45",g3:"lunges walking lunge split lunge reverse lunge forward lunge affondi",g4:"leg extensions quad extension quadriceps machine",g5:"hamstring curl lying leg curl seated leg curl femorali",g6:"calf raises calves standing calf raise polpacci",g7:"hack squat machine",g8:"front squats barbell front squat",g9:"goblet squats kettlebell squat",g10:"bulgarian split squats rear foot elevated split squat bss",g11:"hip thrusts glute bridge glutes gluteus barbell hip thrust",g12:"rdl romanian dl stiff leg deadlift hamstrings",g13:"seated calf calves soleus",h1:"ohp overhead press military press shoulder press standing press",h2:"lateral raises side raises side delts lateral dumbbell raise lateral delt",h3:"rear delt raise rear delt fly reverse fly bent over lateral raise posterior delts",h4:"arnold dumbbell press",h5:"facepull rear delts rope face pull",h6:"shrugs traps trapezius",h7:"front raises anterior delts",h8:"upright rows traps delts",h9:"push press barbell push press",h10:"seated overhead press seated press seated dumbbell press",b1:"bb curl barbell curls biceps curl",b2:"hammer curls neutral grip curl forearms brachialis",b3:"tricep pushdown triceps pushdown cable pushdown rope pushdown triceps extension pressdown",b4:"skull crushers skullcrusher lying triceps extension ez bar triceps",b5:"concentration curls seated curl biceps",b6:"bench dip tricep dips chair dips",b7:"alternate curl alternating dumbbell curls db curl biceps",b8:"ez curl curl bar curl ez",b9:"preacher curls scott bench curl",b10:"incline curl incline dumbbell curls biceps stretch",b11:"tricep kickback kickbacks triceps extension db",b12:"close grip bench cgbb triceps bench",c1:"planks forearm plank front plank abs core hold",c2:"crunches abs sit-up situp upper abs",c3:"leg raises hanging leg raises knee raise hanging knee raise lower abs",c4:"russian twists obliques twist",c5:"ab roller wheel rollout ab rollout",c6:"mountain climbers climbers",c7:"side crunch obliques",c8:"reverse crunches lower abs",c9:"cable crunch kneeling cable crunch abs",c10:"ab machine abs machine",k1:"treadmill running run jogging jog tapis roulant",k2:"exercise bike stationary bike cycling spinning bike",k3:"rower row machine rowing erg concept2",k4:"jump rope skipping rope jumping rope",k5:"cross trainer elliptical trainer",k6:"swim swimming pool",k7:"burpees full body cardio",k8:"jump squats squat jumps plyometric",k9:"tuck jumps knee tuck jumps plyometric"};
 Object.keys(EXTRA).forEach(k=>{ALIAS[k]=((ALIAS[k]||'')+' '+EXTRA[k]).trim()});
-Object.assign(ALIAS,{p12:"incline chest press machine life fitness pressa inclinata pettorali alti",h11:"shoulder press machine life fitness lento avanti macchina spalle",h12:"reverse pectoral fly reverse fly rear delt machine pec deck inverso deltoidi posteriori",s12:"row chest supported machine life fitness rematore macchina petto appoggiato",g14:"leg curl seated hamstring curl macchina femorali seduto",g15:"calf extension machine calf raise polpacci macchina standing",b13:"seated hammer curl hammer curl seduto manubri",b14:"preacher curl ez bar scott curl bilanciere ez panca scott"});
+Object.assign(ALIAS,{p12:"incline chest press machine life fitness pressa inclinata pettorali alti",h11:"shoulder press machine life fitness lento avanti macchina spalle",h12:"reverse pectoral fly reverse fly rear delt machine pec deck inverso deltoidi posteriori",s12:"row chest supported machine life fitness rematore macchina petto appoggiato",g14:"leg curl seated hamstring curl macchina femorali seduto",g15:"calf extension machine calf raise polpacci macchina standing",b13:"seated hammer curl hammer curl seduto manubri",b15:"french press dumbbell skull crusher dumbbell lying triceps extension manubri tricipiti",b14:"preacher curl ez bar scott curl bilanciere ez panca scott"});
 /* sinonimi nascosti per riscaldamento / post allenamento / recupero */
 const ALIAS_T={'Cyclette':'bike stationary bike exercise bike spinning','Cardio leggero':'light cardio warm up jog easy cardio','Mobilità articolare':'joint mobility mobility drills','Rotazioni spalle':'shoulder rotations arm circles shoulder circles','Rotazioni anche e bacino':'hip circles hip rotations pelvis rotations','Band pull-apart':'band pull apart resistance band elastic band banda elastica elastico rear delts','Squat a corpo libero':'bodyweight squat air squat squats no weights','Gatto-cammello':'cat cow cat camel','Serie di riscaldamento leggere':'warm up sets warmup sets light sets ramp up','Defaticamento cardio':'cool down cooldown cardio easy cardio','Stretching pettorali':'chest stretch pec stretch','Stretching schiena':'back stretch lats stretch','Stretching gambe':'leg stretch quads hamstrings stretch','Stretching spalle e braccia':'shoulder stretch arm stretch triceps biceps stretch','Foam roller':'foam rolling roller massage self myofascial release smr rullo','Respirazione profonda':'deep breathing breathwork breathing exercise','Camminata leggera':'light walk walking easy walk','Riposo completo':'full rest rest day day off','Mobilità':'mobility flexibility','Stretching':'stretch stretches flexibility','Sonno 7-9 h':'sleep rest night sonno','Idratazione':'hydration water drink acqua','Proteine':'protein nutrition diet','Sauna / massaggio':'sauna massage spa'};
 const NRM=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[-_/]+/g,' ');
@@ -637,7 +639,7 @@ function tilesH(s){
     :'<div class="empty" style="grid-column:1/-1">Nessun esercizio trovato</div>';
 }
 const fbar=s=>`<div class="sbar">${ui('search')}<input class="txt" id="fq-${s}" data-f="fq" data-s="${s}" maxlength="40" placeholder="Cerca esercizio…" autocomplete="off" value="${esc(FS[s].q)}"><button class="sclr" data-a="fclr" data-s="${s}" aria-label="Cancella ricerca" ${FS[s].q?'':'hidden'}>${ui('x')}</button></div>
-<div class="chips" id="fc-${s}" data-fs="${s}">${FL[s].map(c=>`<button class="chip ${!fq(s)&&c.id===FS[s].cat?'on':''}" data-a="fcat" data-s="${s}" data-id="${c.id}">${c.name}</button>`).join('')}</div>`;
+<div class="chips" id="fc-${s}" data-fs="${s}">${FL[s].map(c=>`<button class="chip fc ${!fq(s)&&c.id===FS[s].cat?'on':''}" style="--c:${c.color||(SEC[c.id]&&SEC[c.id][2])||'var(--ac)'}" data-a="fcat" data-s="${s}" data-id="${c.id}">${c.name}</button>`).join('')}</div>`;
 const fbody=(s,cls)=>`<div class="fb ${cls}" id="fg-${s}" data-swipe="${s}">${FB[s]()}</div>`;
 function centerChip(s,smooth){
   const pc=$('fc-'+s),a=pc&&pc.querySelector('.chip.on');if(!a)return;
@@ -809,6 +811,7 @@ k5:[`Muovi gambe e braccia in modo fluido, regolando resistenza e inclinazione.`
 k6:[`Alterna bracciate e battute di gambe con una respirazione regolare, partendo con vasche facili.`,`Corpo allungato e vicino alla superficie, testa in linea con la colonna, addome attivo, busto che ruota.`,`Sollevare la testa fuori dall'acqua, fare bracciate corte, trattenere il respiro, lasciar calare le gambe.`]
 };
 Object.assign(GUIDE,{
+b15:[`Da sdraiato con un manubrio per mano, braccia verticali: piega solo i gomiti portando i manubri ai lati della fronte, poi estendi tornando su.`,`Sulla panca con i piedi a terra, gomiti fermi e rivolti al soffitto, polsi dritti, scapole appoggiate.`,`Aprire i gomiti, muovere le spalle, scendere troppo veloci, usare manubri troppo pesanti.`],
 p12:[`Regola il sedile in modo che le maniglie siano all'altezza della parte alta del petto; spingi in avanti e verso l'alto fino a distendere quasi del tutto i gomiti, poi torna lentamente.`,`Schiena e testa appoggiate, scapole addotte e basse, piedi ben piantati a terra, polsi dritti sopra i gomiti.`,`Bloccare i gomiti a fine spinta, staccare glutei o piedi, spalle in avanti, carichi eccessivi con escursione corta.`],
 h11:[`Regola il sedile con le maniglie all'altezza delle spalle; spingi in alto fino a quasi distendere i gomiti e scendi lento senza far toccare i pesi.`,`Schiena e testa appoggiate, core attivo, piedi a terra, polsi dritti, gomiti sotto le mani.`,`Inarcare la schiena, scendere sotto l'altezza delle spalle, far battere i pesi, alzare le spalle verso le orecchie.`],
 h12:[`Siediti con il petto contro il cuscino e afferra le maniglie; apri le braccia indietro e di lato con i gomiti appena flessi, stringi le scapole e torna lento.`,`Sedile regolato con le maniglie all'altezza delle spalle, petto appoggiato, spalle basse, collo neutro.`,`Slancio col busto, tirare con le braccia molto piegate, alzare le spalle, staccare il petto dal cuscino.`],
@@ -865,11 +868,11 @@ function guideSheet(id){
 }
 function you(){
   const ex=id=>exById(id)||{cat:'petto',name:'Esercizio'};
-  let tr=0,pl=0,dn=0,vol=0,max=0,maxN='';const exs=new Set,mix={};
+  let tr=0,pl=0,dn=0,vol=0,volP=0,max=0,maxN='';const exs=new Set,mix={};
   const wk=S.days.map(d=>{const seg={};let p=0;
     d.items.forEach(i=>{const e=ex(i.exId),n=+i.sets||0,k=+i.kg||0;exs.add(i.exId);
       if(k>max){max=k;maxN=e.name}
-      const g=seg[e.cat]=seg[e.cat]||{p:0,d:0};g.p+=n;p+=n;pl+=n;mix[e.cat]=(mix[e.cat]||0)+n;
+      const g=seg[e.cat]=seg[e.cat]||{p:0,d:0};g.p+=n;p+=n;pl+=n;volP+=n*(+i.reps||0)*k;mix[e.cat]=(mix[e.cat]||0)+n;
       const q=sdOf(i);g.d+=q;dn+=q;vol+=q*(+i.reps||0)*k});
     if(d.items.length)tr++;return{d,seg,p}});
   const pct=pl?Math.round(dn/pl*100):0,C=2*Math.PI*40,mp=Math.max(1,...wk.map(w=>w.p));
@@ -888,7 +891,7 @@ function you(){
   <div class="sx sx-hero"><div class="ring"><svg viewBox="0 0 96 96"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8946f"/><stop offset="1" stop-color="#d97757"/></linearGradient></defs><circle class="tr" cx="48" cy="48" r="40"/><circle class="pg" cx="48" cy="48" r="40" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct/100)).toFixed(1)}" style="--C:${C.toFixed(1)}"/></svg><b>${pct>=100?ui('check'):pct+'<small>%</small>'}</b></div>
     <div class="tx"><div class="big">${dn}<small> / ${pl} set</small></div><p>${msg}</p>${vol?`<span class="vol">${fmtKg(vol)} sollevati</span>`:''}</div></div>
   ${pl?`<div class="sx"><p class="sx-l">La tua settimana</p><div class="wk">${cols}</div><div class="sx-k"><span><i></i>fatti</span><span><i class="lt"></i>da fare</span></div></div>`:''}
-  <div class="sx facts"><div class="f"><b>${tr}</b><span>Giorni</span></div><i class="sep"></i><div class="f"><b>${exs.size}</b><span>Esercizi</span></div><i class="sep"></i><div class="f"><b>${max?max+'<small> kg</small>':'–'}</b><span>${max?esc(maxN):'Peso max'}</span></div></div>
+  <div class="sx facts"><div class="f"><b>${tr}</b><span>Giorni</span></div><i class="sep"></i><div class="f"><b>${exs.size}</b><span>Esercizi</span></div><i class="sep"></i><div class="f"><b>${volP?(volP/1000).toLocaleString('it-IT',{maximumFractionDigits:1})+'<small> t</small>':'–'}</b><span>Da alzare</span></div></div>
   ${pl?`<div class="sx"><p class="sx-l">Equilibrio muscolare</p><div class="mix">${mixBar}</div><div class="mixl">${mixLeg}</div></div>`:''}
   <div class="st"><h3>Pesi e recuperi</h3></div>
   <div class="fstick">${fbar('you')}</div>
@@ -1074,7 +1077,8 @@ const scSync=()=>{const h=$('h1'),st=document.documentElement.style,sa=saC===nul
 
 /* ---------- fogli ---------- */
 const ov=$('ov'),sheet=$('sheet');
-const openSheet=h=>{sheet.innerHTML=h;ov.classList.add('open');document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden'};
+let ovDown=false,sheetAt=0;document.addEventListener('pointerdown',e=>{ovDown=ov.classList.contains('open')&&e.target===ov},true);
+const openSheet=h=>{sheetAt=Date.now();sheet.innerHTML=h;ov.classList.add('open');document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden'};
 const closeSheet=()=>{ov.classList.remove('open');sheet.innerHTML='';document.body.style.overflow='';document.documentElement.style.overflow='';render()};
 const head=(t,nox)=>`<div class="sheet-head"><h3>${t}</h3>${nox?'':`<button class="icon-btn" data-a="close">${ui('x')}</button>`}</div>`;
 const foot=(a,t='Fatto')=>`<div class="sf"><button class="btn" data-a="${a}">${t}</button></div>`;
@@ -1219,7 +1223,7 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('click',e=>{
   if(!ftGo&&Date.now()-ftAt<700&&e.target.closest(FT)){e.preventDefault();return}
   if(!ftGo&&(Date.now()-lastSwipe<300||Date.now()-dragAt<300)){e.preventDefault();return}
-  if(e.target===ov)return closeSheet();
+  if(e.target===ov){if(!ovDown||Date.now()-sheetAt<400)return;ovDown=false;return closeSheet()}
   const t=e.target.closest('[data-a]');if(!t)return;
   const a=t.dataset.a,k=t.dataset.k,d=day();
   const itEl=t.closest('[data-item]'),it=itEl&&d.items.find(i=>i.id===itEl.dataset.item);
