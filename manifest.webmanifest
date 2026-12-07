@@ -1,0 +1,16 @@
+{
+  "name": "Schedina Palestra",
+  "short_name": "Schedina",
+  "description": "La tua scheda di allenamento",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#262624",
+  "icons": [
+    {"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
