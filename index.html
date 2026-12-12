@@ -320,7 +320,9 @@ body.run header{display:none}body.run .rtop{margin-top:27px}body.tm .rtop{paddin
 .rstats span{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
 .rstats b{display:block;margin-top:4px;font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .rstats>.kgt{cursor:text;border-color:var(--line2)}.rstats>.kgt:focus-within{border-color:var(--ac)}
-.kgv{font-style:normal;outline:0;-webkit-user-select:text;user-select:text}
+.kgv{font-style:normal;outline:0;-webkit-user-select:none;user-select:none}
+.kgv{display:inline-block;min-width:1ch}.kgv:empty::before{content:'–';color:var(--mu)}
+.kgv:focus{-webkit-user-select:text;user-select:text}
 .rstats small{font-size:19px;font-weight:600;color:var(--mu)}
 .rkg{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
 .wr.more{justify-content:center;color:var(--mu);font-size:13px}
@@ -1057,7 +1059,7 @@ function trainRun(r){
   const top=`<div class="rtop" style="--c:${c.color}"><button class="icon-btn" data-a="tend" aria-label="Indietro">${ui('chevl')}</button><div class="rmid"><div class="eyebrow">Esercizio ${k} di ${n}</div><div class="pbar"><i style="width:${Math.round(doneS/tot*100)}%"></i></div></div></div>`;
   const kg=+it.kg>0?` · ${it.kg} kg`:'';
   if(r.phase==='work')
-    return top+`<div class="rin"><div class="rhead"><h2 class="rn">${esc(ex.name)}</h2></div><div class="rstats" style="--c:${c.color}"><div class="now"><span>Set</span><b>${r.s+1}<small>/${it.sets}</small></b></div><div><span>Rep</span><b>${it.reps}</b></div><div class="kgt"><span>Kg</span><b><i class="kgv" contenteditable="true" role="textbox" inputmode="decimal" enterkeyhint="done" aria-label="Peso in kg" data-kg="${it.exId}">${+it.kg>0?it.kg:'–'}</i></b></div></div><div style="--c:${c.color}">${guideHTML(it.exId)}</div></div>`;
+    return top+`<div class="rin"><div class="rhead"><h2 class="rn">${esc(ex.name)}</h2></div><div class="rstats" style="--c:${c.color}"><div class="now"><span>Set</span><b>${r.s+1}<small>/${it.sets}</small></b></div><div><span>Rep</span><b>${it.reps}</b></div><div class="kgt"><span>Kg</span><b><i class="kgv" contenteditable="true" role="textbox" inputmode="decimal" enterkeyhint="done" aria-label="Peso in kg" data-kg="${it.exId}">${+it.kg>0?it.kg:''}</i></b></div></div><div style="--c:${c.color}">${guideHTML(it.exId)}</div></div>`;
   const rem=Math.max(0,(r.end-Date.now())/1000);
   return top+`<div class="rin"><div class="rring${rem<=0?' fin':''}"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle class="pg" id="rr" cx="100" cy="100" r="88" stroke-dasharray="${RC.toFixed(1)}" stroke-dashoffset="${(RC*(1-rem/r.total)).toFixed(1)}"/></svg><div class="rt"><b id="rt">${fmtClock(rem)}</b><span id="rl">${rem>0?'Recupero':'Pronto'}</span></div></div>
   <div class="up" style="--c:${c.color}"><div class="ex-ico">${exIcon(ex)}</div><div class="nm">${r.nx==='ex'?'Prossimo esercizio':'Prossimo set'}<b>${esc(ex.name)}</b><small>Set ${r.s+1} di ${it.sets} · ${it.reps} rep${kg}</small></div></div></div>`;
@@ -1496,17 +1498,19 @@ document.addEventListener('input',e=>{
 /* peso durante l'allenamento: testo modificabile, così resta allineato a Set e Rep */
 const kgSel=n=>{const r=document.createRange();r.selectNodeContents(n);const g=getSelection();g.removeAllRanges();g.addRange(r)};
 document.addEventListener('click',e=>{const t=e.target.closest('.kgt');if(!t)return;const n=t.querySelector('.kgv');if(document.activeElement!==n)n.focus()});
-document.addEventListener('focusin',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;if(n.textContent==='–')n.textContent='';setTimeout(()=>{if(document.activeElement===n)kgSel(n)},0)});
-document.addEventListener('focusout',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;getSelection().removeAllRanges();if(!n.textContent.trim())n.textContent='–'});
+document.addEventListener('focusin',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;setTimeout(()=>{if(document.activeElement===n)kgSel(n)},0)});
+document.addEventListener('focusout',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;n.textContent=n.textContent.trim();/* riscrivere il testo elimina la selezione */
+  const off=()=>{if(!document.activeElement.matches('.kgv'))getSelection().removeAllRanges()};off();setTimeout(off,80)});
 /* uscita dal campo: tocco fuori, tasto ok (alcune tastiere non mandano Invio) o tastiera chiusa */
 const kgOut=()=>{const n=document.activeElement;if(n&&n.matches&&n.matches('.kgv'))n.blur()};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.kgt'))kgOut()},true);
 document.addEventListener('beforeinput',e=>{if(e.target.matches&&e.target.matches('.kgv')&&/^insert(Paragraph|LineBreak)$/.test(e.inputType)){e.preventDefault();e.target.blur()}});
-if(window.visualViewport){let h=visualViewport.height;visualViewport.addEventListener('resize',()=>{const v=visualViewport.height;if(v-h>120)kgOut();h=v})}
+if(window.visualViewport){let full=visualViewport.height,kb=false;visualViewport.addEventListener('resize',()=>{const v=visualViewport.height;if(v>full)full=v;
+  if(v<full-120)kb=true;else if(kb&&v>full-60){kb=false;kgOut()}})}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.kgv')){e.preventDefault();e.target.blur()}});
 document.addEventListener('input',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;
   const raw=n.textContent,c=raw.replace(',','.').replace(/[^0-9.]/g,'').replace(/^(\d*\.\d*)\..*$/,'$1').slice(0,5);
-  if(c!==raw){n.textContent=c;kgSel(n);getSelection().collapseToEnd()}
+  if(c!==raw||c===''){n.textContent=c;kgSel(n);getSelection().collapseToEnd()}
   const v=c===''?'':parseFloat(c);if(v!==''&&isNaN(v))return;setW(n.dataset.kg,'kg',v);save()});
 /* in "Tu": toccando Kg / Rec. / Min si seleziona tutto il contenuto */
 const selAll=e=>{const n=e.target;if(n.matches&&n.matches('.wr input.num')){const go=()=>{try{n.select()}catch(_){}};go();setTimeout(go,0);setTimeout(go,60)}};
