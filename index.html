@@ -205,7 +205,6 @@ textarea.note{width:100%;min-height:72px;border-radius:14px;background:var(--sf)
 /* icona piena della navbar: le linee interne sono fori nel riempimento, quindi trasparenti e mostrano lo sfondo della navbar, sia 2D che 3D */
 .ic .dt{fill:none}
 .nav button.on .ic .dt,.nav.grab button.hv .ic .dt{stroke:none}
-.nav.grab button.on:not(.hv) .ic .dt{stroke:currentColor}
 /* navbar */
 .nav{position:fixed;left:50%;right:auto;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:320px;z-index:10;border-radius:32px;padding:0;background:rgba(48,48,46,.7);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--line2);box-shadow:0 8px 30px rgba(0,0,0,.5);transform-origin:50% 100%;transform:translateX(-50%) scale(1);transition:transform .28s cubic-bezier(.4,0,.2,1);touch-action:none}
 .nav.mini{transform:translateX(-50%) scale(.8)}
@@ -223,6 +222,7 @@ textarea.note{width:100%;min-height:72px;border-radius:14px;background:var(--sf)
 .nav.grab button,.nav.grab button.on{font-weight:500}
 .nav.grab button.on:not(.hv){color:var(--mu)}
 .nav.grab button.on:not(.hv) .ic{fill:none}
+.nav.grab button.on:not(.hv) .ic .dt{stroke:currentColor}
 .nav.grab button.hv{color:var(--ac);font-weight:800}
 .nav.grab button.hv .ic{fill:currentColor}
 /* sheet */
@@ -273,6 +273,7 @@ textarea.note{width:100%;min-height:72px;border-radius:14px;background:var(--sf)
 .toast.show{opacity:1}
 /* hover con transizione */
 .chip,.icon-btn,.mini-add,.tile,.itile,.btn,.it,.wcard,.ied,.sclr,.nav button{transition:background-color .2s ease,border-color .2s ease,color .2s ease,filter .15s,opacity .15s,transform .2s ease,box-shadow .2s ease}
+@media (hover:hover) and (pointer:fine){.nav:not(.grab) button:not(.on):hover{color:var(--tx)}}
 @media (hover:hover){
   .chip:not(.on):hover{border-color:var(--line2)}
   .icon-btn:not(.arm):hover{color:var(--tx);background:var(--sf2);border-color:var(--line2)}
@@ -284,7 +285,6 @@ textarea.note{width:100%;min-height:72px;border-radius:14px;background:var(--sf)
   .btn.danger:not(.arm):hover{filter:brightness(1.15)}
   .wcard:hover{border-color:var(--line2)}
   .ied:hover,.sclr:hover{color:var(--tx)}
-  .nav button:not(.on):hover{color:var(--tx)}
 }
 .chip:active,button.chip:active{filter:none}
 .chip:not(.on):active{border-color:var(--line2)}
@@ -294,9 +294,7 @@ body.dk{padding-bottom:calc(214px + env(safe-area-inset-bottom))}
 .dock{position:fixed;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:9;padding:0 18px;pointer-events:none}
 .dock[hidden]{display:none}
 .dock .in{position:relative;max-width:640px;margin:0 auto;display:flex;pointer-events:auto}
-/* alone sfocato attorno al bottone: parte dal centro dei bordi, si dissolve in tutte le direzioni e non viene tagliato */
-.dock .in::before{content:"";position:absolute;inset:-40px -30px;background:var(--bg);-webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent),linear-gradient(to bottom,transparent,#000 40px,#000 calc(100% - 40px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent),linear-gradient(to bottom,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-composite:intersect;pointer-events:none}
-.bigbtn{position:relative;flex:1;height:60px;border-radius:20px;background:var(--ac);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:background-color .2s,transform .15s}
+.bigbtn{position:relative;flex:1;height:60px;border-radius:20px;background:var(--ac);box-shadow:0 0 24px 8px var(--bg);color:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:background-color .2s,transform .15s}
 .bigbtn .ic{width:22px;height:22px;stroke-width:2.2}
 .bigbtn span{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* il disegno dell'icona non riempie il suo riquadro 24x24 (spazio vuoto a sinistra/destra): lo tolgo con margini negativi, così il gruppo icona+testo è centrato davvero */
@@ -311,7 +309,7 @@ body.dk{padding-bottom:calc(214px + env(safe-area-inset-bottom))}
 body.run header{display:none}body.run .rtop{margin-top:27px}body.tm .rtop{padding-right:96px}
 .rhead{display:flex;flex-wrap:nowrap;align-items:center;gap:10px 8px;margin-top:18px}.rhead .rn,.rhead .rchips{margin:0}.rhead .rn{flex:0 1 auto;min-width:0;font-size:26px;font-weight:500}.rhead .rchips{flex:none;flex-wrap:nowrap}.rhead .rc{padding:6px 10px;font-size:13px;white-space:nowrap}
 .pbar{height:6px;border-radius:99px;background:var(--sf2);margin-top:10px;overflow:hidden}
-.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e8946f,var(--ac));transition:width .4s ease}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e8946f,var(--ac));transition:width .6s cubic-bezier(.4,0,.2,1)}
 .rn{font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.1;margin:18px 0 0;overflow-wrap:anywhere}
 .rchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .rc{padding:7px 13px;border-radius:999px;background:var(--sf);border:1px solid var(--line);font-size:14px;font-weight:600}
@@ -320,8 +318,10 @@ body.run header{display:none}body.run .rtop{margin-top:27px}body.tm .rtop{paddin
 .rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
 .rstats>div{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:10px 6px 12px;text-align:center}
 .rstats span{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
-.rstats b{display:block;margin-top:4px;font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.rstats small{font-size:22px;font-weight:600;color:var(--mu)}
+.rstats b{display:block;margin-top:4px;font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.rstats>.kgt{cursor:text;border-color:var(--line2)}.rstats>.kgt:focus-within{border-color:var(--ac)}
+.kgv{font-style:normal;outline:0;-webkit-user-select:text;user-select:text}
+.rstats small{font-size:19px;font-weight:600;color:var(--mu)}
 .rkg{color:var(--mu);font-size:13px;font-variant-numeric:tabular-nums}
 .wr.more{justify-content:center;color:var(--mu);font-size:13px}
 .rring{position:relative;width:224px;height:224px;margin:20px auto 8px}
@@ -349,7 +349,6 @@ body.run header{display:none}body.run .rtop{margin-top:27px}body.tm .rtop{paddin
 @keyframes tpin{from{opacity:0;transform:translateY(-10px) scale(.88)}}
 @keyframes tpp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}75%,100%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
 /* tempo stimato in Allena: testo e alone arancione centrati */
-.sx-hero.eta{justify-content:center;text-align:center;background:radial-gradient(60% 95% at 50% 50%,rgba(217,119,87,.20),transparent 100%),var(--sf)}
 body.tm header{padding-right:96px}
 /* schermata del timer di recupero: sfondo arancione, cerchio grigio */
 html:has(body.rs),body.rs{background:var(--ac)}
@@ -366,8 +365,8 @@ body.rs .up .nm,body.rs .up .nm small{color:rgba(255,255,255,.85)}
 body.rs .up .nm b{color:#fff}
 body.rs .up .ex-ico{background:rgba(255,255,255,.22)}
 body.rs .up .ex-ico .ic{color:#fff}
-body.rs .dock .in::before{background:var(--ac)}
 body.rs .bigbtn{background:#fff;color:var(--ac);border:0}
+body.rs .bigbtn,body.rs .bigbtn.sec{box-shadow:0 0 24px 8px var(--ac)}
 body.rs .bigbtn.sec{background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.45)}
 body.rs .bigbtn:not(.sec):hover{background:#f1efe8}
 </style>
@@ -1040,7 +1039,7 @@ function trainSel(){
   const sec=(hk,rk,list,hint)=>list.length?`<div class="st">${h3H(hk,hk==='train'?'var(--ac)':SEC[hk][2])}</div><div class="lst rl">${list.map((x,i,a)=>rowH(rk,x,i,a,1,curId)).join('')}</div>${hint?`<div class="hint">${hint}</div>`:''}`:'';
   return h+`<div class="rin">${r?`<div class="dh"><button class="icon-btn" data-a="tend" aria-label="Indietro">${ui('chevl')}</button></div>`:''}
   ${sec('warm','warm',d.warm)}${sec('train','items',its)}${sec('cool','cool',d.cool)}
-  ${ok===its.length?heroDone(`${esc(d.name)} completato.`,volOf(d)):`<div class="sx sx-hero eta" style="margin-top:14px"><div class="tx"><div class="big lg">${fmtMinH(its.some(i=>sdOf(i)>0)?estRem(d):estSec(d))}</div><p>${its.some(i=>sdOf(i)>0)?'Tempo mancante stimato':'Durata stimata'}</p></div></div>`}
+  ${ok===its.length?heroDone(`${esc(d.name)} completato.`,volOf(d)):`<div class="sx sx-hero" style="margin-top:14px"><div class="tx"><div class="big lg">${fmtMinH(its.some(i=>sdOf(i)>0)?estRem(d):estSec(d))}</div><p>${its.some(i=>sdOf(i)>0)?'Tempo mancante stimato':'Durata stimata'}</p></div></div>`}
   <div class="sx facts"><div class="f"><b>${its.length}</b><span>Esercizi</span></div><i class="sep"></i><div class="f"><b>${tot}</b><span>Set totali</span></div><i class="sep"></i><div class="f"><b>${reps}</b><span>Ripetizioni</span></div></div>
   <div class="sx"><p class="sx-l">Muscoli allenati</p><div class="mix">${cs.map((c,ix)=>`<i style="background:${c.color};flex:${mix[c.id]}"></i>`).join('')}</div><div class="mixl">${cs.map(c=>`<div><span class="d" style="background:${c.color}"></span><span class="n">${c.name}</span><span class="v">${Math.round(mix[c.id]/tot*100)}%</span></div>`).join('')}</div></div>
   </div>`;
@@ -1058,7 +1057,7 @@ function trainRun(r){
   const top=`<div class="rtop" style="--c:${c.color}"><button class="icon-btn" data-a="tend" aria-label="Indietro">${ui('chevl')}</button><div class="rmid"><div class="eyebrow">Esercizio ${k} di ${n}</div><div class="pbar"><i style="width:${Math.round(doneS/tot*100)}%"></i></div></div></div>`;
   const kg=+it.kg>0?` · ${it.kg} kg`:'';
   if(r.phase==='work')
-    return top+`<div class="rin"><div class="rhead"><h2 class="rn">${esc(ex.name)}</h2></div><div class="rstats" style="--c:${c.color}"><div class="now"><span>Set</span><b>${r.s+1}<small>/${it.sets}</small></b></div><div><span>Rep</span><b>${it.reps}</b></div><div><span>Kg</span><b>${+it.kg>0?it.kg:'–'}</b></div></div><div style="--c:${c.color}">${guideHTML(it.exId)}</div></div>`;
+    return top+`<div class="rin"><div class="rhead"><h2 class="rn">${esc(ex.name)}</h2></div><div class="rstats" style="--c:${c.color}"><div class="now"><span>Set</span><b>${r.s+1}<small>/${it.sets}</small></b></div><div><span>Rep</span><b>${it.reps}</b></div><div class="kgt"><span>Kg</span><b><i class="kgv" contenteditable="true" role="textbox" inputmode="decimal" enterkeyhint="done" aria-label="Peso in kg" data-kg="${it.exId}">${+it.kg>0?it.kg:'–'}</i></b></div></div><div style="--c:${c.color}">${guideHTML(it.exId)}</div></div>`;
   const rem=Math.max(0,(r.end-Date.now())/1000);
   return top+`<div class="rin"><div class="rring${rem<=0?' fin':''}"><svg viewBox="0 0 200 200"><circle class="tr" cx="100" cy="100" r="88"/><circle class="pg" id="rr" cx="100" cy="100" r="88" stroke-dasharray="${RC.toFixed(1)}" stroke-dashoffset="${(RC*(1-rem/r.total)).toFixed(1)}"/></svg><div class="rt"><b id="rt">${fmtClock(rem)}</b><span id="rl">${rem>0?'Recupero':'Pronto'}</span></div></div>
   <div class="up" style="--c:${c.color}"><div class="ex-ico">${exIcon(ex)}</div><div class="nm">${r.nx==='ex'?'Prossimo esercizio':'Prossimo set'}<b>${esc(ex.name)}</b><small>Set ${r.s+1} di ${it.sets} · ${it.reps} rep${kg}</small></div></div></div>`;
@@ -1100,6 +1099,14 @@ setInterval(tick,250);document.addEventListener('visibilitychange',()=>{if(!docu
 function cenDays(){[['days',0],['fc-train','train']].forEach(([id,k])=>{const n=$(id),a=n&&n.querySelector('.chip.on');if(!a)return;
   const x=a.getBoundingClientRect().left-n.getBoundingClientRect().left+n.scrollLeft-(n.clientWidth-a.offsetWidth)/2;n.style.scrollBehavior='auto';n.scrollLeft=x;
   if(k)FX[k]=n.scrollLeft;else daysX=n.scrollLeft})}
+let pbW='0%';
+/* la pagina viene ridisegnata ogni volta: la barra riparte dal valore precedente e scorre al nuovo */
+function pbSlide(){
+  if(!runOK()){pbW='0%';return}
+  const i=document.querySelector('#main .pbar i');if(!i)return;
+  const to=i.style.width;if(to===pbW)return;
+  i.style.transition='none';i.style.width=pbW;i.offsetWidth;i.style.transition='';i.style.width=to;pbW=to;
+}
 function render(top){
   const y=top?0:scrollY;document.body.classList.toggle('run',tab==='train'&&!!runOK()&&runOK().view==='ex');
   const rr0=runOK(),rs=tab==='train'&&!!rr0&&rr0.view==='ex'&&rr0.phase==='rest';
@@ -1113,7 +1120,7 @@ function render(top){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
   const nd=$('days');if(nd)nd.scrollLeft=daysX;['learn','you','train'].forEach(k=>{const n=$('fc-'+k);if(n)n.scrollLeft=FX[k]});
   if(top||!window._r0){window._r0=1;cenDays();requestAnimationFrame(()=>{cenDays();requestAnimationFrame(cenDays)});setTimeout(cenDays,120)}
-  scrollTo(0,y);
+  scrollTo(0,y);pbSlide();
   placePill();renderDock();pillSync();scSync();
 }
 
@@ -1486,6 +1493,21 @@ document.addEventListener('input',e=>{
   if(isNaN(v)||v<0||((f==='sets'||f==='reps')&&v<1))return;
   it[f]=v;if(f==='sets'||f==='reps')setDef(it);save();
 });
+/* peso durante l'allenamento: testo modificabile, così resta allineato a Set e Rep */
+const kgSel=n=>{const r=document.createRange();r.selectNodeContents(n);const g=getSelection();g.removeAllRanges();g.addRange(r)};
+document.addEventListener('click',e=>{const t=e.target.closest('.kgt');if(!t)return;const n=t.querySelector('.kgv');if(document.activeElement!==n)n.focus()});
+document.addEventListener('focusin',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;if(n.textContent==='–')n.textContent='';setTimeout(()=>{if(document.activeElement===n)kgSel(n)},0)});
+document.addEventListener('focusout',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;getSelection().removeAllRanges();if(!n.textContent.trim())n.textContent='–'});
+/* uscita dal campo: tocco fuori, tasto ok (alcune tastiere non mandano Invio) o tastiera chiusa */
+const kgOut=()=>{const n=document.activeElement;if(n&&n.matches&&n.matches('.kgv'))n.blur()};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.kgt'))kgOut()},true);
+document.addEventListener('beforeinput',e=>{if(e.target.matches&&e.target.matches('.kgv')&&/^insert(Paragraph|LineBreak)$/.test(e.inputType)){e.preventDefault();e.target.blur()}});
+if(window.visualViewport){let h=visualViewport.height;visualViewport.addEventListener('resize',()=>{const v=visualViewport.height;if(v-h>120)kgOut();h=v})}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches&&e.target.matches('.kgv')){e.preventDefault();e.target.blur()}});
+document.addEventListener('input',e=>{const n=e.target;if(!n.matches||!n.matches('.kgv'))return;
+  const raw=n.textContent,c=raw.replace(',','.').replace(/[^0-9.]/g,'').replace(/^(\d*\.\d*)\..*$/,'$1').slice(0,5);
+  if(c!==raw){n.textContent=c;kgSel(n);getSelection().collapseToEnd()}
+  const v=c===''?'':parseFloat(c);if(v!==''&&isNaN(v))return;setW(n.dataset.kg,'kg',v);save()});
 /* in "Tu": toccando Kg / Rec. / Min si seleziona tutto il contenuto */
 const selAll=e=>{const n=e.target;if(n.matches&&n.matches('.wr input.num')){const go=()=>{try{n.select()}catch(_){}};go();setTimeout(go,0);setTimeout(go,60)}};
 document.addEventListener('focusin',selAll);
